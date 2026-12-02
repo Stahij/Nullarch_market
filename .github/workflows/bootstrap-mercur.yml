@@ -22,20 +22,17 @@ jobs:
             exit 1
           fi
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Scaffold official Mercur basic template
+      - name: Fetch official Mercur basic template
         run: |
-          npx --yes @mercurjs/cli@latest create nullarch-marketplace --template basic --cwd "$RUNNER_TEMP" --skip-db --no-deps --yes
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/mercurjs/mercur.git "$RUNNER_TEMP/mercur"
+          git -C "$RUNNER_TEMP/mercur" sparse-checkout set templates/basic
+          test -f "$RUNNER_TEMP/mercur/templates/basic/package.json"
+          cp -a "$RUNNER_TEMP/mercur/templates/basic/." .
 
-      - name: Copy scaffold into repository root
+      - name: Commit scaffold to main
         run: |
-          cp -a "$RUNNER_TEMP/nullarch-marketplace/." .
           git add -A
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Bootstrap official Mercur marketplace template"
+          git commit -m "Bootstrap official Mercur basic marketplace template"
           git push origin main
