@@ -1,0 +1,67 @@
+# Nullarch Market — setup
+
+This repository starts from the official Mercur basic marketplace template. The API is Medusa + Mercur; PostgreSQL stores commerce data and Redis is used by the backend infrastructure.
+
+## Local development prerequisites
+
+- Node.js 22.22+
+- Bun 1.3+
+- Docker with Docker Compose
+- Git
+
+## 1. Configure local services
+
+From the repository root:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and replace `POSTGRES_PASSWORD` with a strong local-only password.
+
+Copy the API environment template:
+
+```bash
+cp packages/api/.env.template packages/api/.env
+```
+
+In `packages/api/.env`, set `DATABASE_URL` to use the same PostgreSQL username/password/database as the root `.env`. Generate unique values for `JWT_SECRET`, `COOKIE_SECRET`, and `STOREFRONT_REVALIDATE_SECRET`; do not commit them.
+
+Start PostgreSQL and Redis:
+
+```bash
+docker compose up -d postgres redis
+docker compose ps
+```
+
+The compose file binds service ports to localhost only. It is for development, not a public production database.
+
+## 2. Install and run
+
+```bash
+bun install
+bun dev
+```
+
+Development services:
+
+- API: `http://localhost:9000`
+- Admin Vite app: `http://localhost:7000`
+- Vendor Vite app: `http://localhost:7001`
+
+The backend also mounts the dashboards at `/dashboard` and `/seller` according to the Mercur configuration.
+
+## 3. First admin
+
+Use the backend's supported Medusa admin-user creation flow to create the first operator account. Do not use demo seller/catalog seed data as real marketplace inventory.
+
+The repository contains a sample `packages/api/src/scripts/seed.ts` for demonstration only. It is intentionally not part of the normal startup process. Run it only in a disposable development database after reviewing its demo content.
+
+## Production notes
+
+- Use managed PostgreSQL and Redis with private networking/TLS; do not expose database ports publicly.
+- Set strong unique JWT and cookie secrets in the hosting provider's secret manager.
+- Set production CORS origins explicitly.
+- Configure a public `FILE_BACKEND_URL` or object storage before accepting product images.
+- Configure a real payment provider, shipping integrations, email, domain and backups before taking live orders.
+- Keep the marketplace international: country, currency, payment and delivery settings must be configured per region rather than hard-coded globally.
