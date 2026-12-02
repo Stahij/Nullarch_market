@@ -164,13 +164,14 @@ export default function App() {
   useEffect(() => {
     if (!storefrontConfigured || !region) return
     let active = true
+    const regionId = region.id
     setLoadingCatalog(true)
     setCatalogError("")
     async function loadProducts() {
       try {
         const result = await api.store.product.list({
           limit: 48,
-          region_id: region.id,
+          region_id: regionId,
           fields: "*variants,*variants.calculated_price,*categories",
         })
         if (!active) return
@@ -272,10 +273,10 @@ export default function App() {
     setCartBusy(true)
     setCartError("")
     try {
-      let cartId = cart?.id || localStorage.getItem(CART_KEY)
+      let cartId: string = cart?.id ?? localStorage.getItem(CART_KEY) ?? ""
       if (!cartId) {
         const created = await api.store.cart.create({ region_id: region.id })
-        cartId = created.cart.id
+        cartId = created.cart.id as string
         localStorage.setItem(CART_KEY, cartId)
       }
       await api.store.cart.createLineItem(cartId, { variant_id: variant.id, quantity: 1 })
@@ -426,6 +427,7 @@ export default function App() {
           <div>
             <div className="section-kicker">CATALOG</div>
             <h2>{tab === "favorites" ? "Избранное" : "Свежие находки"}</h2>
+            {tab === "favorites" && <p className="form-footnote">Сохранено на этом устройстве. Синхронизацию с аккаунтом подключим через wishlist backend.</p>}
           </div>
           <span className="result-count">{loadingCatalog ? "Загрузка…" : visibleProducts.length + " товаров"}</span>
         </section>
@@ -461,7 +463,15 @@ export default function App() {
           </div>
         )}
 
-        {tab === "favorites" && (
+        {tab === "favorites" && favoriteProducts.length === 0 && (
+          <div className="empty-state catalog-empty">
+            <div className="empty-symbol">♡</div>
+            <h3>Пока ничего не сохранено</h3>
+            <p>Нажми ♡ на товаре, чтобы добавить его в избранное на этом устройстве.</p>
+          </div>
+        )}
+
+        {tab === "favorites" && favoriteProducts.length > 0 && (
           <div className="product-grid">
             {favoriteProducts.map((product) => {
               const price = productPrice(product)
