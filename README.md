@@ -34,9 +34,12 @@ Development endpoints:
 
 - API: `http://localhost:9000`
 - Admin dashboard: `http://localhost:7000`
-- Seller dashboard: `http://localhost:7001`\n- Buyer storefront: `http://localhost:3000`
+- Seller dashboard: `http://localhost:7001`
+- Buyer storefront: `http://localhost:3000`
 
-The storefront needs `VITE_MEDUSA_BACKEND_URL` and a public `VITE_MEDUSA_PUBLISHABLE_KEY` from the admin dashboard. Favorites currently stay on the device; checkout is intentionally disabled until real payment and delivery providers are configured.\n\n## Important data policy
+The storefront needs `VITE_MEDUSA_BACKEND_URL` and a public `VITE_MEDUSA_PUBLISHABLE_KEY` from the admin dashboard. Favorites currently stay on the device; checkout is intentionally disabled until real payment and delivery providers are configured.
+
+## Important data policy
 
 The sample `packages/api/src/scripts/seed.ts` contains demo catalog content. It is not real seller inventory and is not run by normal startup. Do not use demo data, fake sales, or mock payment history as live marketplace data.
 
