@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import type { FormEvent } from "react"
 import { backendConfigured, sdk, storefrontConfigured } from "./lib/sdk"
 
 type Variant = {
@@ -316,7 +317,7 @@ export default function App() {
     setCartError("Регион изменён. Корзина сброшена, чтобы пересчитать цены и доставку.")
   }
 
-  async function submitAuth(event: React.FormEvent) {
+  async function submitAuth(event: FormEvent) {
     event.preventDefault()
     if (!email.trim() || !password) return
     setAuthBusy(true)
@@ -436,7 +437,7 @@ export default function App() {
               const isFavorite = favorites.includes(product.id)
               return (
                 <article className="product-card" key={product.id}>
-                  <button className="product-image" onClick={() => openProduct(product)} aria-label={`Открыть ${product.title}`}>
+                  <div className="product-image" role="button" tabIndex={0} onClick={() => openProduct(product)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openProduct(product) } }} aria-label={`Открыть ${product.title}`}>
                     {image ? <img src={image} alt={product.title} loading="lazy" /> : <span className="image-placeholder">N</span>}
                     <button
                       className={isFavorite ? "favorite-toggle selected" : "favorite-toggle"}
@@ -465,7 +466,7 @@ export default function App() {
               const image = product.thumbnail || product.images?.[0]?.url
               return (
                 <article className="product-card" key={product.id}>
-                  <button className="product-image" onClick={() => openProduct(product)}>
+                  <div className="product-image" role="button" tabIndex={0} onClick={() => openProduct(product)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openProduct(product) } }}>
                     {image ? <img src={image} alt={product.title} loading="lazy" /> : <span className="image-placeholder">N</span>}
                   </button>
                   <div className="product-info">
