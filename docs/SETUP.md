@@ -17,15 +17,15 @@ From the repository root:
 cp .env.example .env
 ```
 
-Edit `.env` and replace `POSTGRES_PASSWORD` with a strong local-only password.
+Edit the root `.env`: change `POSTGRES_PASSWORD` and use the exact same password in `DATABASE_URL`. Replace `JWT_SECRET`, `COOKIE_SECRET`, and `STOREFRONT_REVALIDATE_SECRET` with unique random values. These are development-only secrets; never use them in production.
 
-Copy the API environment template:
+Copy the configured environment into the API package:
 
 ```bash
-cp packages/api/.env.template packages/api/.env
+cp .env packages/api/.env
 ```
 
-In `packages/api/.env`, set `DATABASE_URL` to use the same PostgreSQL username/password/database as the root `.env`. Generate unique values for `JWT_SECRET`, `COOKIE_SECRET`, and `STOREFRONT_REVALIDATE_SECRET`; do not commit them.
+The API template at `packages/api/.env.template` documents the same backend settings if you prefer to configure that file separately.
 
 Start PostgreSQL and Redis:
 
