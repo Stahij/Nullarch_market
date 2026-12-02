@@ -114,6 +114,7 @@ export default function App() {
   const [search, setSearch] = useState("")
   const [category, setCategory] = useState("all")
   const [favorites, setFavorites] = useState<string[]>(readFavorites)
+  const [wishlistError, setWishlistError] = useState("")
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
   const [selectedVariantId, setSelectedVariantId] = useState("")
   const [cart, setCart] = useState<Cart | null>(null)
@@ -224,6 +225,41 @@ export default function App() {
     }
   }, [])
 
+  useEffect(() => {
+    if (!customer || !storefrontConfigured) return
+    let active = true
+    async function syncWishlist() {
+      try {
+        const query = { ...(region ? { region_id: region.id } : {}), fields: "id" }
+        const initial = await api.client.fetch("/store/wishlist", { method: "GET", query })
+        const serverIds = (initial.products || []).map((product: { id: string }) => product.id)
+        for (const id of readFavorites()) {
+          if (!serverIds.includes(id)) {
+            try {
+              await api.client.fetch("/store/wishlist", {
+                method: "POST",
+                body: { reference: "product", reference_id: id },
+              })
+            } catch {
+              // Ignore stale local product IDs; the final server list is authoritative.
+            }
+          }
+        }
+        const latest = await api.client.fetch("/store/wishlist", { method: "GET", query })
+        if (active) {
+          setFavorites((latest.products || []).map((product: { id: string }) => product.id))
+          setWishlistError("")
+        }
+      } catch (error) {
+        if (active) setWishlistError(errorMessage(error))
+      }
+    }
+    void syncWishlist()
+    return () => {
+      active = false
+    }
+  }, [customer?.id, region?.id])
+
   const categories = useMemo(() => {
     const names = new Set<string>()
     products.forEach((product) => product.categories?.forEach((item) => names.add(item.name)))
@@ -242,7 +278,25 @@ export default function App() {
   const favoriteProducts = products.filter((product) => favorites.includes(product.id))
   const cartCount = cart?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0
 
-  function toggleFavorite(id: string) {
+  async function toggleFavorite(id: string) {
+    const isSaved = favorites.includes(id)
+    if (customer && storefrontConfigured) {
+      try {
+        if (isSaved) {
+          await api.client.fetch(`/store/wishlist/product/${encodeURIComponent(id)}`, { method: "DELETE" })
+        } else {
+          await api.client.fetch("/store/wishlist", {
+            method: "POST",
+            body: { reference: "product", reference_id: id },
+          })
+        }
+        setFavorites((current) => isSaved ? current.filter((item) => item !== id) : [...current, id])
+        setWishlistError("")
+      } catch (error) {
+        setWishlistError(errorMessage(error))
+      }
+      return
+    }
     setFavorites((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])
   }
 
@@ -427,7 +481,7 @@ export default function App() {
           <div>
             <div className="section-kicker">CATALOG</div>
             <h2>{tab === "favorites" ? "Избранное" : "Свежие находки"}</h2>
-            {tab === "favorites" && <p className="form-footnote">Сохранено на этом устройстве. Синхронизацию с аккаунтом подключим через wishlist backend.</p>}
+            {tab === "favorites" && <p className="form-footnote">{customer ? "Избранное синхронизируется с аккаунтом." : "Сохранено на этом устройстве. Войди в аккаунт, чтобы объединить избранное с wishlist."}</p>}
           </div>
           <span className="result-count">{loadingCatalog ? "Загрузка…" : visibleProducts.length + " товаров"}</span>
         </section>
@@ -445,7 +499,7 @@ export default function App() {
                     {image ? <img src={image} alt={product.title} loading="lazy" /> : <span className="image-placeholder">N</span>}
                     <button
                       className={isFavorite ? "favorite-toggle selected" : "favorite-toggle"}
-                      onClick={(event) => { event.stopPropagation(); toggleFavorite(product.id) }}
+                      onClick={(event) => { event.stopPropagation(); void toggleFavorite(product.id) }}
                       aria-label={isFavorite ? "Убрать из избранного" : "Добавить в избранное"}
                     >{isFavorite ? "♥" : "♡"}</button>
                   </div>
@@ -462,6 +516,8 @@ export default function App() {
             })}
           </div>
         )}
+
+        {tab === "favorites" && wishlistError && <div className="inline-message">{wishlistError}. Избранное на устройстве сохранено.</div>}
 
         {tab === "favorites" && favoriteProducts.length === 0 && (
           <div className="empty-state catalog-empty">
@@ -487,7 +543,7 @@ export default function App() {
                       <strong>{formatMoney(price.amount, price.currency)}</strong>
                       <button className="add-button" disabled={cartBusy || !price.variant} onClick={() => void addToCart(product, price.variant?.id)}>+</button>
                     </div>
-                    <button className="text-action" onClick={() => toggleFavorite(product.id)}>Убрать из избранного</button>
+                    <button className="text-action" onClick={() => void toggleFavorite(product.id)}>Убрать из избранного</button>
                   </div>
                 </article>
               )
