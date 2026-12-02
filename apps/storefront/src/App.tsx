@@ -444,7 +444,7 @@ export default function App() {
                       onClick={(event) => { event.stopPropagation(); toggleFavorite(product.id) }}
                       aria-label={isFavorite ? "Убрать из избранного" : "Добавить в избранное"}
                     >{isFavorite ? "♥" : "♡"}</button>
-                  </button>
+                  </div>
                   <div className="product-info">
                     <div className="product-title">{product.title}</div>
                     <div className="product-subtitle">{product.categories?.[0]?.name || "Маркетплейс"}</div>
@@ -468,7 +468,7 @@ export default function App() {
                 <article className="product-card" key={product.id}>
                   <div className="product-image" role="button" tabIndex={0} onClick={() => openProduct(product)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openProduct(product) } }}>
                     {image ? <img src={image} alt={product.title} loading="lazy" /> : <span className="image-placeholder">N</span>}
-                  </button>
+                  </div>
                   <div className="product-info">
                     <div className="product-title">{product.title}</div>
                     <div className="product-bottom">
