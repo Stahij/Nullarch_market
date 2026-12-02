@@ -48,6 +48,9 @@ Development services:
 - API: `http://localhost:9000`
 - Admin Vite app: `http://localhost:7000`
 - Vendor Vite app: `http://localhost:7001`
+- Buyer storefront: `http://localhost:3000`
+
+The storefront reads real products, regions and customer orders from Medusa/Mercur. Set `VITE_MEDUSA_BACKEND_URL` and the public `VITE_MEDUSA_PUBLISHABLE_KEY` in the root environment before using it. Create the publishable key in the Medusa admin; do not expose secret API keys in Vite variables.
 
 The backend also mounts the dashboards at `/dashboard` and `/seller` according to the Mercur configuration.
 
