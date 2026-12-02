@@ -41,7 +41,7 @@ Set API variables in the service's secret/environment settings:
 - `MERCUR_BACKEND_URL`, `VITE_MERCUR_BACKEND_URL` — the API's public HTTPS origin
 - `FILE_BACKEND_URL` — API origin plus `/static`
 
-Railway supplies `PORT`; the Medusa config now listens on it.
+Railway supplies `PORT`; Medusa's runtime reads it from the environment.
 
 ## Buyer storefront service
 
