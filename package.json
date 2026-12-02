@@ -1,5 +1,5 @@
 {
-  "name": "@acme/monorepo",
+  "name": "nullarch-marketplace",
   "private": true,
   "scripts": {
     "build": "turbo run build",
