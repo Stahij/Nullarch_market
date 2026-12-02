@@ -1,147 +1,54 @@
-# Mercur Basic Template
+# Nullarch Market
 
-This template comes configured with the bare minimum to get started building your marketplace with Mercur.
+Nullarch Market is an international multi-vendor marketplace built on the official Mercur basic template (Medusa v2 + Mercur).
 
-## Quick Start
+The platform is designed for sellers and buyers across multiple countries. Russia is the initial seller-market focus; Kazakhstan, Belarus and other regions are part of the regional rollout. Country, currency, payment, delivery and tax rules must remain configurable by region—not hard-coded into one global checkout.
 
-To spin up this template locally, follow these steps:
+## Current foundation
 
-### Clone
+- Mercur marketplace API on Medusa
+- Operator/admin dashboard
+- Seller dashboard
+- PostgreSQL and Redis infrastructure
+- Mercur's marketplace modules and workflows
 
-If you've already cloned this repo, skip to [Development](#development).
+This repository is currently the scaffold and infrastructure setup stage. The public buyer storefront, branded customer/seller experience, production payment provider and shipping integrations are not yet finished.
 
-### Development
+## Getting started
 
-1. First [clone the repo](#clone) if you have not done so already
+Read [docs/SETUP.md](docs/SETUP.md) for environment setup, local PostgreSQL/Redis, and development commands.
 
-2. Copy the example environment variables:
+Quick start from a development machine:
 
 ```bash
-cd my-project
+cp .env.example .env
 cp packages/api/.env.template packages/api/.env
-```
-
-3. Update the `.env` file with your database connection string and other required variables:
-
-```
-DATABASE_URL=postgres://user:password@localhost:5432/mercur
-REDIS_URL=redis://localhost:6379
-JWT_SECRET=your-super-secret-jwt-key
-COOKIE_SECRET=your-super-secret-cookie-key
-```
-
-4. Install dependencies and start the dev server:
-
-```bash
+# Edit both env files and generate unique secrets first.
+docker compose up -d postgres redis
 bun install
 bun dev
 ```
 
-5. Open `http://localhost:9000` to access the Medusa backend
-6. Open `http://localhost:7000` to access the admin dashboard
-6. Open `http://localhost:7001` to access the vendor dashboard
+Development endpoints:
 
-That's it! Follow the on-screen instructions to login and create your first admin user.
+- API: `http://localhost:9000`
+- Admin dashboard: `http://localhost:7000`
+- Seller dashboard: `http://localhost:7001`
 
-## What's Inside
+## Important data policy
 
-This monorepo includes the following packages and apps:
+The sample `packages/api/src/scripts/seed.ts` contains demo catalog content. It is not real seller inventory and is not run by normal startup. Do not use demo data, fake sales, or mock payment history as live marketplace data.
 
-### Apps and Packages
+## Development principles
 
-- `packages/api` - The Medusa backend with all marketplace functionality
-- `apps/admin` - Admin dashboard customizations
-- `apps/vendor` - Vendor portal customizations
+- Keep `main` as the only project branch.
+- Never commit `.env`, credentials, API keys, or payment secrets.
+- Keep regional configuration extensible for international buyers and sellers.
+- Use real backend records for financial, order, seller and product information.
+- Build on Mercur's official marketplace functionality instead of replacing it with a static HTML mockup.
 
-### Project Structure
+## Upstream
 
-```
-├── apps/
-│   ├── admin/          # Admin dashboard extensions
-│   └── vendor/         # Vendor portal extensions
-├── packages/
-│   └── api/            # Medusa backend
-│       ├── src/
-│       │   ├── api/         # Custom API routes
-│       │   ├── jobs/        # Background jobs
-│       │   ├── links/       # Module links
-│       │   ├── modules/     # Custom modules
-│       │   ├── scripts/     # CLI scripts
-│       │   ├── subscribers/ # Event subscribers
-│       │   └── workflows/   # Business workflows
-│       └── medusa-config.ts
-├── blocks.json         # Mercur blocks configuration
-├── package.json
-└── turbo.json
-```
-
-### Utilities
-
-This project has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [Turborepo](https://turborepo.dev/) for monorepo management
-- [Prettier](https://prettier.io) for code formatting
-
-## How It Works
-
-The Mercur basic template is built on top of [Medusa](https://medusajs.com) and is pre-configured for marketplace functionality.
-
-### Modules
-
-Custom modules allow you to extend the core functionality. See the [Modules](https://docs.medusajs.com/learn/fundamentals/modules) docs for details.
-
-### Workflows
-
-Workflows define multi-step business processes. See the [Workflows](https://docs.medusajs.com/learn/fundamentals/workflows) docs for details.
-
-### API Routes
-
-Custom API routes expose HTTP endpoints. See the [API Routes](https://docs.medusajs.com/learn/fundamentals/api-routes) docs for details.
-
-### Links
-
-Links define relationships between modules. See the [Links](https://docs.medusajs.com/learn/fundamentals/links) docs for details.
-
-## Adding Blocks
-
-You can extend your project with pre-built blocks using the Mercur CLI:
-
-```bash
-bunx @mercurjs/cli add block-name
-```
-
-Configure your block sources in `blocks.json`:
-
-```json
-{
-  "aliases": {
-    "workflows": "packages/api/src/workflows",
-    "links": "packages/api/src/links",
-    "api": "packages/api/src/api",
-    "modules": "packages/api/src/modules"
-  },
-  "registries": {}
-}
-```
-
-## Build
-
-To build all apps and packages:
-
-```bash
-bun run build
-```
-
-## AI agents
-
-This project bundles its documentation as a dependency (`@mercurjs/docs`), so AI agents can read it offline and version-matched to your installed packages. Point your agent at:
-
-- `node_modules/@mercurjs/docs/llms.txt` — an index of every page
-- `node_modules/@mercurjs/docs/content/**/*.mdx` — the full pages
-
-`CLAUDE.md` and `AGENTS.md` instruct agents to read these before making changes. The same docs are online at [docs.mercurjs.com](https://docs.mercurjs.com).
-
-## Questions
-
-If you have any issues or questions start a [GitHub discussion](https://github.com/mercurjs/mercur/discussions).
+- [Mercur](https://github.com/mercurjs/mercur)
+- [Mercur documentation](https://docs.mercurjs.com)
+- [Medusa documentation](https://docs.medusajs.com)
