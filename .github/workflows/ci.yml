@@ -30,6 +30,8 @@ jobs:
       AUTH_CORS: http://localhost:7000,http://localhost:7001,http://localhost:9000
       MERCUR_BACKEND_URL: http://localhost:9000
       VITE_MERCUR_BACKEND_URL: http://localhost:9000
+      VITE_MEDUSA_BACKEND_URL: http://localhost:9000
+      VITE_MEDUSA_PUBLISHABLE_KEY: ci-public-placeholder
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
