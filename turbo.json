@@ -9,7 +9,7 @@
         ".env*",
         "$TURBO_ROOT$/packages/api/medusa-config.ts"
       ],
-      "env": ["NODE_ENV", "MERCUR_BACKEND_URL", "VITE_MERCUR_BACKEND_URL"],
+      "env": ["NODE_ENV", "MERCUR_BACKEND_URL", "VITE_MERCUR_BACKEND_URL", "VITE_MEDUSA_BACKEND_URL", "VITE_MEDUSA_PUBLISHABLE_KEY"],
       "outputs": [".next/**", "!.next/cache/**", ".medusa/**", "dist/**"]
     },
     "lint": {
