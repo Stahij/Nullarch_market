@@ -9,6 +9,7 @@ The platform is designed for sellers and buyers across multiple countries. Russi
 - Mercur marketplace API on Medusa
 - Operator/admin dashboard
 - Seller dashboard
+- Mobile-first buyer storefront (real API data; no demo catalog)
 - PostgreSQL and Redis infrastructure
 - Mercur's marketplace modules and workflows
 
