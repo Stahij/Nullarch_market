@@ -56,7 +56,14 @@ The backend also mounts the dashboards at `/dashboard` and `/seller` according t
 
 ## 3. First admin
 
-Create the first operator account with the Medusa CLI from the API package directory:\n\n```bash\ncd packages/api\nbun run medusa user --email YOUR_ADMIN_EMAIL --password 'YOUR_STRONG_PASSWORD'\n```\n\nUse your own email and a unique strong password. Do not use demo seller/catalog seed data as real marketplace inventory.
+Create the first operator account with the Medusa CLI from the API package directory:
+
+```bash
+cd packages/api
+bun run medusa user --email YOUR_ADMIN_EMAIL --password 'YOUR_STRONG_PASSWORD'
+```
+
+Use your own email and a unique strong password. Do not use demo seller/catalog seed data as real marketplace inventory.
 
 The repository contains a sample `packages/api/src/scripts/seed.ts` for demonstration only. It is intentionally not part of the normal startup process. Run it only in a disposable development database after reviewing its demo content.
 
