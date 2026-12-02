@@ -7,7 +7,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: nullarch-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -41,7 +45,27 @@ jobs:
           bun-version: 1.3.11
 
       - name: Install dependencies
-        run: bun install --no-save
+        run: |
+          if [ -f bun.lock ]; then
+            bun install --frozen-lockfile
+          else
+            bun install
+          fi
+
+      - name: Commit initial Bun lockfile
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if [ -f bun.lock ] && ! git ls-files --error-unmatch bun.lock >/dev/null 2>&1; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add bun.lock
+            git commit -m "Add Bun lockfile"
+            git push origin HEAD:main
+          fi
+
+      - name: Generate Mercur API route types
+        run: bun run codegen
+        working-directory: packages/api
 
       - name: Build marketplace and dashboards
         run: bun run build
