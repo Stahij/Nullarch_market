@@ -1,0 +1,42 @@
+name: Bootstrap Mercur marketplace
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Stop if already scaffolded
+        run: |
+          if [ -f package.json ] || [ -d packages/api ]; then
+            echo "Repository already contains a project. Refusing to overwrite."
+            exit 1
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: ''
+
+      - name: Scaffold official Mercur basic template
+        run: |
+          npx --yes @mercurjs/cli@latest create nullarch-marketplace --template basic --cwd "$RUNNER_TEMP" --skip-db --no-deps --yes
+
+      - name: Copy scaffold into repository root
+        run: |
+          cp -a "$RUNNER_TEMP/nullarch-marketplace/." .
+          git add -A
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Bootstrap official Mercur marketplace template"
+          git push origin main
