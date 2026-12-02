@@ -94,5 +94,9 @@ jobs:
         run: bun run codegen
         working-directory: packages/api
 
+      - name: Apply migrations on disposable CI database
+        run: bun run medusa db:migrate --execute-safe-links --skip-search --skip-scripts
+        working-directory: packages/api
+
       - name: Build marketplace and dashboards
         run: bun run build
