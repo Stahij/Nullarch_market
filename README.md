@@ -13,7 +13,7 @@ The platform is designed for sellers and buyers across multiple countries. Russi
 - PostgreSQL and Redis infrastructure
 - Mercur's marketplace modules and workflows
 
-This repository is currently the scaffold and infrastructure setup stage. The public buyer storefront, branded customer/seller experience, production payment provider and shipping integrations are not yet finished.
+The buyer storefront shell is now in the repository and reads catalog, regions, cart and customer data through the Medusa JS SDK. It is not live until the backend is deployed and a publishable key is configured. Checkout, payment, delivery and account-synced wishlist are still pending real provider/API setup.
 
 ## Getting started
 
@@ -23,8 +23,8 @@ Quick start from a development machine:
 
 ```bash
 cp .env.example .env
-cp packages/api/.env.template packages/api/.env
-# Edit both env files and generate unique secrets first.
+cp .env packages/api/.env
+# Edit .env first; keep the copied API env in sync.
 docker compose up -d postgres redis
 bun install
 bun dev
@@ -34,9 +34,9 @@ Development endpoints:
 
 - API: `http://localhost:9000`
 - Admin dashboard: `http://localhost:7000`
-- Seller dashboard: `http://localhost:7001`
+- Seller dashboard: `http://localhost:7001`\n- Buyer storefront: `http://localhost:3000`
 
-## Important data policy
+The storefront needs `VITE_MEDUSA_BACKEND_URL` and a public `VITE_MEDUSA_PUBLISHABLE_KEY` from the admin dashboard. Favorites currently stay on the device; checkout is intentionally disabled until real payment and delivery providers are configured.\n\n## Important data policy
 
 The sample `packages/api/src/scripts/seed.ts` contains demo catalog content. It is not real seller inventory and is not run by normal startup. Do not use demo data, fake sales, or mock payment history as live marketplace data.
 
