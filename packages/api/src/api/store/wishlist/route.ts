@@ -62,6 +62,19 @@ export const GET = async (
     productIds.push(product.id);
   });
 
+  // An empty id filter can be interpreted as "no filter" by query adapters.
+  // Return an explicit empty list so a new customer never sees the full catalog as wishlist.
+  if (productIds.length === 0) {
+    const pagination = req.queryConfig.pagination || {};
+    res.json({
+      products: [],
+      count: 0,
+      offset: pagination.skip ?? 0,
+      limit: pagination.take ?? 50,
+    });
+    return;
+  }
+
   let context: object = {};
 
   if (isPresent(req.pricingContext)) {
