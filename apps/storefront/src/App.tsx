@@ -389,6 +389,7 @@ export default function App() {
       </header>
 
       <main className="main-content">
+        {(tab === "catalog" || tab === "favorites") && (<>
         <section className="intro">
           <div className="eyebrow"><span /> INTERNATIONAL MARKETPLACE</div>
           <h1>Находи своё.<br /><span>Покупай свободно.</span></h1>
@@ -428,6 +429,7 @@ export default function App() {
           </div>
           <span className="result-count">{loadingCatalog ? "Загрузка…" : visibleProducts.length + " товаров"}</span>
         </section>
+        </>)}
 
         {tab === "catalog" && (
           <div className="product-grid">
@@ -437,7 +439,7 @@ export default function App() {
               const isFavorite = favorites.includes(product.id)
               return (
                 <article className="product-card" key={product.id}>
-                  <div className="product-image" role="button" tabIndex={0} onClick={() => openProduct(product)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openProduct(product) } }} aria-label={`Открыть ${product.title}`}>
+                  <div className="product-image" onClick={() => openProduct(product)}>
                     {image ? <img src={image} alt={product.title} loading="lazy" /> : <span className="image-placeholder">N</span>}
                     <button
                       className={isFavorite ? "favorite-toggle selected" : "favorite-toggle"}
@@ -466,7 +468,7 @@ export default function App() {
               const image = product.thumbnail || product.images?.[0]?.url
               return (
                 <article className="product-card" key={product.id}>
-                  <div className="product-image" role="button" tabIndex={0} onClick={() => openProduct(product)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openProduct(product) } }}>
+                  <div className="product-image" onClick={() => openProduct(product)}>
                     {image ? <img src={image} alt={product.title} loading="lazy" /> : <span className="image-placeholder">N</span>}
                   </div>
                   <div className="product-info">
