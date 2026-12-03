@@ -6,8 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+# CI must be read-only: it may verify the repository but never write to main.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: nullarch-ci-${{ github.ref }}
@@ -56,7 +57,7 @@ jobs:
       VITE_MEDUSA_BACKEND_URL: http://localhost:9000
       VITE_MEDUSA_PUBLISHABLE_KEY: ci-public-placeholder
     steps:
-      - name: Checkout main
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Node.js
@@ -69,26 +70,15 @@ jobs:
         with:
           bun-version: 1.3.11
 
-      - name: Install dependencies and update lockfile if needed
-        run: bun install
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
 
-      - name: Generate wishlist migration
+      - name: Generate wishlist migration when missing
         run: |
           if [ -d src/modules/wishlist ] && [ -z "$(find src/modules/wishlist/migrations -type f -name '*.ts' -print -quit 2>/dev/null)" ]; then
             bun run medusa db:generate wishlist
           fi
         working-directory: packages/api
-
-      - name: Commit lockfile and wishlist migration
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          if [ -n "$(git status --porcelain -- bun.lock packages/api/src/modules/wishlist/migrations)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add bun.lock packages/api/src/modules/wishlist/migrations
-            git commit -m "Update lockfile and wishlist migration"
-            git push origin HEAD:main
-          fi
 
       - name: Generate Mercur API route types
         run: bun run codegen
@@ -97,6 +87,9 @@ jobs:
       - name: Apply migrations on disposable CI database
         run: bun run medusa db:migrate --execute-safe-links --skip-search --skip-scripts
         working-directory: packages/api
+
+      - name: Lint admin and seller dashboards
+        run: bun run lint
 
       - name: Build marketplace and dashboards
         run: bun run build
