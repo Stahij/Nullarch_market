@@ -25,6 +25,10 @@ services:
         sync: false
       - key: AUTH_CORS
         sync: false
+      - key: MERCUR_BACKEND_URL
+        sync: false
+      - key: VITE_MERCUR_BACKEND_URL
+        sync: false
       - key: FILE_BACKEND_URL
         sync: false
       - key: STOREFRONT_REVALIDATE_SECRET
