@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: nullarch-market-api-363h
+    name: nullarch-market-api
     runtime: node
     plan: free
     branch: main
