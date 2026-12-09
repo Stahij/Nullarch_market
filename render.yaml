@@ -3,9 +3,13 @@ services:
     name: nullarch-market-api
     runtime: node
     plan: free
+    branch: main
     buildCommand: bun install --frozen-lockfile && bun run build:api
-    startCommand: cd packages/api && bun run start
+    # Free Render services don't support preDeployCommand.
+    # Run the safe, idempotent Medusa migrations before each server start.
+    startCommand: cd packages/api && bun run migrate && bun run start
     autoDeploy: true
+    healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
@@ -14,22 +18,22 @@ services:
       - key: REDIS_URL
         sync: false
       - key: JWT_SECRET
-        sync: false
+        generateValue: true
       - key: COOKIE_SECRET
-        sync: false
+        generateValue: true
       - key: STORE_CORS
-        sync: false
+        value: https://nullarch-market.pages.dev
       - key: ADMIN_CORS
-        sync: false
+        value: https://nullarch-market-api.onrender.com
       - key: VENDOR_CORS
-        sync: false
+        value: https://nullarch-market-api.onrender.com
       - key: AUTH_CORS
-        sync: false
+        value: https://nullarch-market.pages.dev,https://nullarch-market-api.onrender.com
       - key: MERCUR_BACKEND_URL
-        sync: false
+        value: https://nullarch-market-api.onrender.com
       - key: VITE_MERCUR_BACKEND_URL
-        sync: false
+        value: https://nullarch-market-api.onrender.com
       - key: FILE_BACKEND_URL
-        sync: false
+        value: https://nullarch-market-api.onrender.com/static
       - key: STOREFRONT_REVALIDATE_SECRET
-        sync: false
+        generateValue: true
