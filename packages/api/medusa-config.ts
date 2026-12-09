@@ -5,13 +5,15 @@ import path from 'path'
 
 loadEnv(process.env.NODE_ENV || 'development', process.cwd())
 
-// Resolves where a dashboard app lives:
-// - in the source tree (development): ../../apps/<name>
-// - in the production build artifact: hosts that deploy only `.medusa/server` get
-//   the panels bundled into ./dashboards/<name> during build.
+// In production bundle-dashboards.mjs copies each panel's dist directory to
+// .medusa/server/dashboards/<name>/dist. DashboardBase expects appDir itself
+// to contain index.html, so point directly at dist (not its parent).
+// In development, fall back to the workspace app directory for Vite proxy mode.
 const dashboardAppDir = (name: string) => {
-  const bundled = path.join(__dirname, 'dashboards', name)
-  return fs.existsSync(bundled) ? bundled : path.join(__dirname, `../../apps/${name}`)
+  const bundledDist = path.join(__dirname, 'dashboards', name, 'dist')
+  return fs.existsSync(path.join(bundledDist, 'index.html'))
+    ? bundledDist
+    : path.join(__dirname, `../../apps/${name}`)
 }
 
 module.exports = withMercur({
