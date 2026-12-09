@@ -1,71 +1,70 @@
-# Nullarch Market — cloud deployment (staging first)
+# Nullarch Market — cloud deployment (free staging)
 
-This guide uses Railway as a first staging target because the repository is a Bun workspace monorepo. It does not create a Railway project or authorize billing; those actions require the owner's account.
+This guide describes the first test deployment. Keep the repository on `main` and use the existing services:
 
-## Services to create
+- **Cloudflare Pages** — buyer storefront: `https://nullarch-market.pages.dev`
+- **Render Free** — Medusa + Mercur API and the bundled admin/seller dashboards
+- **Neon** — existing PostgreSQL database
+- **Upstash** — existing Redis database
 
-Create a project from this GitHub repository and keep the deployment branch on `main`. Use the repository root as the workspace/build context; do not set the service root to `packages/api`, because the API references the admin and vendor workspace packages.
+No new database, Redis instance, paid service, or second storefront deployment is required.
 
-Create these services:
+## Render API service
 
-1. **API** — package `@acme/api`
-2. **Buyer storefront** — package `@nullarch/storefront`
-3. **PostgreSQL**
-4. **Redis**
+The root `render.yaml` is the deployment source of truth. It configures the service `nullarch-market-api` on `main`, with the monorepo root as the build context.
 
-Use Railway's variable-reference picker to connect the API's `DATABASE_URL` to PostgreSQL and `REDIS_URL` to Redis. Do not expose database or Redis ports publicly.
+- Build: `bun install --frozen-lockfile && bun run build:api`
+- Start: `cd packages/api && bun run migrate && bun run start`
+- Health check: `/health`
+- Public API origin: `https://nullarch-market-api.onrender.com`
 
-## API service commands
+Render Free does not support `preDeployCommand`, so the start command runs Medusa's safe migration command before starting the API. Migrations are not the demo seed script; no demo products or fake orders are inserted.
 
-Build command (from repository root):
+## Values configured by the Blueprint
 
-```bash
-bun install --frozen-lockfile && bun run build:api
-```
+The Blueprint supplies the known public origins and generates these secrets automatically:
 
-Start command:
+- `JWT_SECRET`
+- `COOKIE_SECRET`
+- `STOREFRONT_REVALIDATE_SECRET`
 
-```bash
-cd packages/api && bun run migrate && bun run start
-```
+It also sets `STORE_CORS`, `ADMIN_CORS`, `VENDOR_CORS`, `AUTH_CORS`, `MERCUR_BACKEND_URL`, `VITE_MERCUR_BACKEND_URL`, and `FILE_BACKEND_URL`.
 
-The `migrate` script applies Medusa migrations and safe link changes before the API starts. It does not run the demo seed script.
+Render preserves generated secrets and existing environment variables when the Blueprint is synced. Do not replace generated secrets during routine deployments.
 
-Set API variables in the service's secret/environment settings:
+## Two existing credentials that still have to be connected once
 
-- `DATABASE_URL` — reference to the PostgreSQL service
-- `REDIS_URL` — reference to the Redis service
-- `JWT_SECRET`, `COOKIE_SECRET`, `STOREFRONT_REVALIDATE_SECRET` — unique random secrets
-- `STORE_CORS` — buyer storefront's HTTPS origin
-- `ADMIN_CORS`, `VENDOR_CORS`, `AUTH_CORS` — the actual HTTPS origins that will access the API
-- `MERCUR_BACKEND_URL`, `VITE_MERCUR_BACKEND_URL` — the API's public HTTPS origin
-- `FILE_BACKEND_URL` — API origin plus `/static`
+These values must remain secrets and must never be committed to GitHub:
 
-Railway supplies `PORT`; Medusa's runtime reads it from the environment.
+- `DATABASE_URL` — Neon PostgreSQL connection string. Use the Neon pooled or direct connection string that is compatible with the Medusa migration/runtime; keep TLS settings supplied by Neon.
+- `REDIS_URL` — Upstash Redis TLS connection URL.
 
-## Buyer storefront service
+The Render Blueprint keeps these as `sync: false` so their values are entered in Render's secret settings, not stored in this repository. If the Render service already has them, leave the existing values untouched. A Blueprint sync does not overwrite `sync: false` values on an existing service.
 
-Build command (from repository root):
+## Existing Cloudflare Pages storefront
 
-```bash
-bun install --frozen-lockfile && bun run build:storefront
-```
+The storefront is already deployed separately. Its build needs these variables in Cloudflare Pages:
 
-Start command:
+- `VITE_MEDUSA_BACKEND_URL=https://nullarch-market-api.onrender.com`
+- `VITE_MEDUSA_PUBLISHABLE_KEY` — a public Medusa publishable key created once in the admin after the API is running.
 
-```bash
-cd apps/storefront && bun run start
-```
+The publishable key is designed to be exposed in the browser; do not use a secret API key here. If these variables are already present in Cloudflare Pages, do not re-enter them. Updating the API does not erase Cloudflare Pages environment variables.
 
-Set these **build-time** variables before building:
+The publishable key is the one unavoidable setup step that depends on the running Medusa admin. It is not a server secret and cannot be safely invented in the repository.
 
-- `VITE_MEDUSA_BACKEND_URL` — API's public HTTPS origin
-- `VITE_MEDUSA_PUBLISHABLE_KEY` — publishable key created in the Medusa admin
+## Free-tier test limitations
 
-The publishable key is intended for browser use. Never place a secret API key in a `VITE_*` variable.
+- Render Free services can sleep after inactivity and may take time to wake. This is acceptable for staging, not production.
+- Render's local filesystem is ephemeral. Do not rely on local product-image uploads surviving restarts or redeploys. Use this deployment to test catalog and workflows without treating uploaded files as durable.
+- Payment, delivery, transactional email, backups, and production-grade file storage are not configured. Checkout must remain disabled for real payments.
+- No seed script is run automatically. Demo seed data is not live inventory.
 
-## Before real sellers or orders
+## First test sequence
 
-The current API uses local file storage as a starter. Railway's service filesystem is not a durable product-image store; configure S3-compatible object storage and the corresponding Medusa file provider before accepting real seller uploads.
+1. Confirm the existing Neon and Upstash URLs are present in Render's secret settings.
+2. Sync the Blueprint and deploy the API.
+3. Check `/health`, then open `/dashboard` and create the first operator account.
+4. Create a publishable key once and add it to Cloudflare Pages only if it is not already configured.
+5. Rebuild the existing Cloudflare Pages project and test catalog, customer access, seller registration, and product workflows.
 
-Payment provider, shipping/delivery, transactional email, domain, backups, and region-specific tax rules must also be configured before live checkout. Keep staging separate from production and verify the first database migration before enabling seller registration.
+Never paste secret credentials into chat or commit them to the repository.
